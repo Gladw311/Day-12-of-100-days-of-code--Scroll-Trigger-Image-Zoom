@@ -1,0 +1,98 @@
+ <style>
+        /* 1. Reset & Base */
+        * { box-sizing: border-box; }
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            background-color: #050505; /* Very dark grey */
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            overflow-x: hidden; /* Prevent horizontal scroll */
+        }
+
+        /* 2. Cinematic Grain (The "Film" Look) */
+        .grain {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 999;
+            opacity: 0.07;
+            background-image: url("https://upload.wikimedia.org/wikipedia/commons/7/76/Noise_overlay.png");
+            background-size: 200px 200px;
+        }
+
+        /* 3. The Pinned Container */
+        .gallery-container {
+            width: 100%;
+            height: 100vh;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* 4. The Circle Mask Wrapper */
+        .mask-wrapper {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            /* Start with the small circle hole */
+            clip-path: circle(12% at 50% 50%);
+            z-index: 1; 
+        }
+
+        /* 5. The Image Strip (Moves Up) */
+        .image-strip {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .image-strip img {
+            width: 100%;
+            height: 100vh;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* 6. The Text Ring (Sits on top of the mask) */
+        .text-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 10;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .text-svg {
+            width: 600px; 
+            height: 600px;
+            overflow: visible;
+        }
+
+        text {
+            fill: white;
+            font-weight: 900;
+            font-size: 24px;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+        }
+        
+        /* Helper to ensure scrolling space */
+        .spacer-bottom {
+            height: 50vh;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #333;
+        }
+    </style>

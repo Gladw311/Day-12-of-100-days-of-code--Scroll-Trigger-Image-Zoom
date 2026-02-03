@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Day 12: Assertive Reveal (Fixed)</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    
+    <style>
+        /* 1. Reset & Base */
+        * { box-sizing: border-box; }
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            background-color: #0505 05; /* Very dark grey */
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            overflow-x: hidden; /* Prevent horizontal scroll */
+        }
+
+        /* 2. Cinematic Grain (The "Film" Look) */
+        .grain {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 999;
+            opacity: 0.07;
+            background-image: url("https://upload.wikimedia.org/wikipedia/commons/7/76/Noise_overlay.png");
+            background-size: 200px 200px;
+        }
+
+        /* 3. The Pinned Container */
+        .gallery-container {
+            width: 100%;
+            height: 100vh;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* 4. The Circle Mask Wrapper */
+        .mask-wrapper {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            /* Start with the small circle hole */
+            clip-path: circle(12% at 50% 50%);
+            z-index: 1; 
+        }
+
+        /* 5. The Image Strip (Moves Up) */
+        .image-strip {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .image-strip img {
+            width: 100%;
+            height: 100vh;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* 6. The Text Ring (Sits on top of the mask) */
+        .text-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 10;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .text-svg {
+            width: 600px; 
+            height: 600px;
+            overflow: visible;
+        }
+
+        text {
+            fill: white;
+            font-weight: 900;
+            font-size: 24px;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+        }
+        
+        /* Helper to ensure scrolling space */
+        .spacer-bottom {
+            height: 50vh;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="grain"></div>
+
+    <section class="gallery-container">
+        
+        <div class="text-ring">
+            <svg class="text-svg" viewBox="0 0 500 500">
+                <path id="circlePath" d="M 250, 250 m -180, 0 a 180,180 0 1,1 360,0 a 180,180 0 1,1 -360,0" fill="transparent" />
+                
+                <text>
+                    <textPath href="#circlePath" startOffset="25%" text-anchor="middle">
+                        We Create • We Create •
+                    </textPath>
+                    
+                    <textPath href="#circlePath" startOffset="75%" text-anchor="middle">
+                        We Have Fun • We Have Fun •
+                    </textPath>
+                </text>
+            </svg>
+        </div>
+
+        <div class="mask-wrapper">
+            <div class="image-strip">
+                <img src="https://images.unsplash.com/photo-1546182990-dffeafbe841d?auto=format&fit=crop&w=1600&q=80" alt="Lion">
+                
+                <img src="https://images.unsplash.com/photo-1480044965905-02098d419e96?auto=format&fit=crop&w=1600&q=80" alt="Eagle Water">
+                
+                <img src="https://images.unsplash.com/photo-1575451240161-001091216521?auto=format&fit=crop&w=1600&q=80" alt="Assertive Jaguar">
+            </div>
+        </div>
+
+    </section>
+
+    <div class="spacer-bottom">
+        Day 12 Complete
+    </div>
+
+    <script>
+        // Ensure GSAP plugins are ready
+        gsap.registerPlugin(ScrollTrigger);
+
+        // 1. Create the Master Timeline
+        const tl = gsap.timeline({
+            scrollTrigger: {
+                trigger: ".gallery-container",
+                start: "top top",   // Start when top of container hits top of screen
+                end: "+=4000",      // Scroll for 4000px (make it feel long/heavy)
+                scrub: 1,           // 1 second delay creates "weight"
+                pin: true,          // Locks the screen in place
+                anticipatePin: 1
+            }
+        });
+
+        // 2. Step 1: Open the Circle & Explode the Text
+        tl.to(".mask-wrapper", {
+            clipPath: "circle(100% at 50% 50%)", // Open fully
+            duration: 2,
+            ease: "power2.inOut"
+        }, "start")
+        
+        .to(".text-svg", {
+            scale: 3,         // Zoom text out towards user
+            opacity: 0,       // Fade it out
+            rotation: 90,     // Spin it
+            duration: 2,
+            ease: "power2.inOut"
+        }, "start");
+
+        // 3. Step 2: Slide to Eagle (Smoothly)
+        // Moves the strip up by 100vh (showing 2nd image)
+        tl.to(".image-strip", {
+            y: "-100vh",
+            duration: 3,
+            ease: "power1.inOut"
+        });
+
+        // 4. Step 3: Slide to Jaguar (Assertive)
+        // Moves strip up by 200vh (showing 3rd image)
+        tl.to(".image-strip", {
+            y: "-200vh",
+            duration: 5,         // Longer duration for weight
+            ease: "power4.out"   // Heavy "thud" stop
+        });
+
+    </script>
+</body>
+</html>
